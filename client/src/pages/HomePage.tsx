@@ -18,6 +18,7 @@ import type { Course, OverviewResponse } from '../types';
 import { categoryShortLabel, formatARS, formatDateES } from '../lib/format';
 import { CourseDetailModal } from '../components/CourseDetailModal';
 import { EnrollmentModal } from '../components/EnrollmentModal';
+import { ContactSection } from '../components/ContactSection';
 
 const faqs = [
   {
@@ -509,6 +510,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* CONTACTO */}
+      <ContactSection />
 
       {detailCourse && (
         <CourseDetailModal

@@ -114,6 +114,11 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/contacto" className="hover:text-white transition">
+                    Contacto
+                  </Link>
+                </li>
+                <li>
                   <Link to="/admin" className="hover:text-white transition">
                     Acceso Administración
                   </Link>

@@ -10,6 +10,7 @@ const navLinks = [
   { to: '/celebraciones', label: 'Celebraciones', centeredTwoLine: false },
   { to: '/portal-alumnas', label: 'Portal Alumnas', centeredTwoLine: true },
   { to: '/mi-reserva', label: 'Mi Reserva', centeredTwoLine: true },
+  { to: '/contacto', label: 'Contacto', centeredTwoLine: false },
 ];
 
 export function Navbar() {
