@@ -160,6 +160,10 @@ export function AdminPage() {
     adminNotes: string;
   } | null>(null);
 
+  // Delete Enrollment Confirmation Modal
+  const [deletingEnrollment, setDeletingEnrollment] = useState<Enrollment | null>(null);
+  const [deletingEnrollmentBusy, setDeletingEnrollmentBusy] = useState(false);
+
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(''), 4000);
@@ -229,6 +233,21 @@ export function AdminPage() {
       await loadAll(token);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'No se pudo actualizar.');
+    }
+  }
+
+  async function confirmDeleteEnrollment() {
+    if (!deletingEnrollment) return;
+    setDeletingEnrollmentBusy(true);
+    try {
+      const res = await api.adminDeleteEnrollment(token, deletingEnrollment.id);
+      setDeletingEnrollment(null);
+      showToast(res.message);
+      await loadAll(token);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'No se pudo eliminar la inscripción.');
+    } finally {
+      setDeletingEnrollmentBusy(false);
     }
   }
 
@@ -1206,16 +1225,27 @@ export function AdminPage() {
                           {formatARS(e.total_ars)}
                         </td>
                         <td className="px-5 py-4">
-                          <select
-                            value={e.payment_status}
-                            onChange={(ev) => handleEnrollmentStatus(e.id, ev.target.value)}
-                            className={`rounded-full border px-3 py-1.5 text-xs font-semibold focus:outline-none ${badge.className}`}
-                          >
-                            <option value="pendiente">Pendiente</option>
-                            <option value="senado">Señado (50%)</option>
-                            <option value="pagado">Pagado</option>
-                            <option value="cancelado">Cancelado</option>
-                          </select>
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={e.payment_status}
+                              onChange={(ev) => handleEnrollmentStatus(e.id, ev.target.value)}
+                              className={`rounded-full border px-3 py-1.5 text-xs font-semibold focus:outline-none ${badge.className}`}
+                            >
+                              <option value="pendiente">Pendiente</option>
+                              <option value="senado">Señado (50%)</option>
+                              <option value="pagado">Pagado</option>
+                              <option value="cancelado">Cancelado</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => setDeletingEnrollment(e)}
+                              title={`Eliminar inscripción de ${e.full_name}`}
+                              aria-label={`Eliminar inscripción de ${e.full_name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-600 transition hover:border-red-300 hover:bg-red-100 hover:text-red-700"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1801,6 +1831,60 @@ export function AdminPage() {
               </button>
             </div>
           </form>
+        </div>
+      )}
+      {/* MODAL: CONFIRM DELETE ENROLLMENT */}
+      {deletingEnrollment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2726]/60 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md rounded-3xl border border-[#E6DFD5] bg-white p-6 shadow-2xl space-y-4">
+            <button
+              type="button"
+              onClick={() => !deletingEnrollmentBusy && setDeletingEnrollment(null)}
+              className="absolute right-4 top-4 rounded-full p-1.5 text-[#546B66] hover:bg-[#F2EEE7]"
+              aria-label="Cerrar"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+              <Trash2 className="h-6 w-6" />
+            </div>
+
+            <div>
+              <h3 className="font-display text-2xl font-semibold text-[#1F2726]">
+                Eliminar inscripción
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5755]">
+                ¿Estás segura de eliminar a{' '}
+                <strong className="text-[#1F2726]">{deletingEnrollment.full_name}</strong>? Esta
+                acción no se puede deshacer
+              </p>
+              <p className="mt-2 text-xs text-[#6B7A77]">
+                Reserva <span className="font-mono font-semibold">{deletingEnrollment.booking_code}</span> ·{' '}
+                {deletingEnrollment.course_title}
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={deletingEnrollmentBusy}
+                onClick={() => setDeletingEnrollment(null)}
+                className="rounded-full border border-[#DFDDD6] bg-white px-5 py-2.5 text-xs font-semibold text-[#4A5755] hover:bg-[#F2EEE7] disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deletingEnrollmentBusy}
+                onClick={confirmDeleteEnrollment}
+                className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {deletingEnrollmentBusy ? 'Eliminando...' : 'Eliminar'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

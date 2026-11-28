@@ -199,6 +199,12 @@ export const api = {
       body: JSON.stringify({ paymentStatus }),
     }),
 
+  adminDeleteEnrollment: (token: string, id: number) =>
+    request<{ message: string }>(`/api/admin/enrollments/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+
   adminCelebrationPackages: (token: string) =>
     request<{ packages: CelebrationPackage[] }>('/api/admin/celebration-packages', {
       headers: { Authorization: `Bearer ${token}` },

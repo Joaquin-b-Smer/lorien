@@ -1022,6 +1022,50 @@ app.patch('/api/admin/enrollments/:id', requireAdmin, (req, res) => {
   }
 });
 
+app.delete('/api/admin/enrollments/:id', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  try {
+    db.exec('BEGIN IMMEDIATE');
+    const enrollment = db.prepare('SELECT * FROM enrollments WHERE id = ?').get(id);
+    if (!enrollment) {
+      db.exec('ROLLBACK');
+      return res.status(404).json({ error: 'Inscripción no encontrada.' });
+    }
+
+    if (enrollment.payment_status !== 'cancelado') {
+      const session = db.prepare('SELECT * FROM sessions WHERE id = ?').get(enrollment.session_id);
+      if (session) {
+        const nextBooked = Math.max(0, session.booked_seats - (enrollment.seats || 1));
+        const nextStatus =
+          session.status === 'cancelled'
+            ? 'cancelled'
+            : nextBooked >= session.capacity
+            ? 'full'
+            : 'open';
+        db.prepare('UPDATE sessions SET booked_seats = ?, status = ? WHERE id = ?').run(
+          nextBooked,
+          nextStatus,
+          session.id
+        );
+      }
+    }
+
+    db.prepare('DELETE FROM class_attendances WHERE enrollment_id = ?').run(id);
+    db.prepare('DELETE FROM enrollments WHERE id = ?').run(id);
+    db.exec('COMMIT');
+
+    res.json({ message: `La inscripción de ${enrollment.full_name} fue eliminada correctamente.` });
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // ignore
+    }
+    console.error(err);
+    res.status(500).json({ error: 'No pudimos eliminar la inscripción.' });
+  }
+});
+
 // Admin CRUD for Celebration Packages (Catálogo de Celebraciones)
 app.get('/api/admin/celebration-packages', requireAdmin, (_req, res) => {
   const rows = db

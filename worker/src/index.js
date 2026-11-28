@@ -1622,6 +1622,50 @@ app.patch('/api/admin/enrollments/:id', requireAdmin, async (c) => {
   return c.json({ enrollment: updated });
 });
 
+app.delete('/api/admin/enrollments/:id', requireAdmin, async (c) => {
+  const id = Number(c.req.param('id'));
+  const enrollment = await c.env.DB.prepare('SELECT * FROM enrollments WHERE id = ?')
+    .bind(id)
+    .first();
+  if (!enrollment) {
+    return c.json({ error: 'Inscripción no encontrada.' }, 404);
+  }
+
+  const stmts = [];
+
+  if (enrollment.payment_status !== 'cancelado') {
+    const session = await c.env.DB.prepare('SELECT * FROM sessions WHERE id = ?')
+      .bind(enrollment.session_id)
+      .first();
+    if (session) {
+      const nextBooked = Math.max(0, Number(session.booked_seats) - Number(enrollment.seats || 1));
+      const nextStatus =
+        session.status === 'cancelled'
+          ? 'cancelled'
+          : nextBooked >= session.capacity
+          ? 'full'
+          : 'open';
+      stmts.push(
+        c.env.DB.prepare('UPDATE sessions SET booked_seats = ?, status = ? WHERE id = ?').bind(
+          nextBooked,
+          nextStatus,
+          session.id
+        )
+      );
+    }
+  }
+
+  stmts.push(
+    c.env.DB.prepare('DELETE FROM class_attendances WHERE enrollment_id = ?').bind(id),
+    c.env.DB.prepare('DELETE FROM enrollments WHERE id = ?').bind(id)
+  );
+
+  await c.env.DB.batch(stmts);
+  return c.json({
+    message: `La inscripción de ${enrollment.full_name} fue eliminada correctamente.`,
+  });
+});
+
 app.get('/api/admin/attendances', requireAdmin, async (c) => {
   const res = await c.env.DB.prepare(
     `SELECT a.*, e.full_name as student_name, e.booking_code, e.phone as student_phone,
