@@ -763,7 +763,7 @@ export function StudentPortalPage() {
               <div className="mt-6 h-40 animate-pulse rounded-2xl bg-white" />
             ) : rescheduleOptions.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-[#E6DFD5] bg-white p-6 text-center text-sm text-[#546B66]">
-                No hay otros turnos con cupo libre en este momento. Escribinos por WhatsApp para
+                No hay otros turnos con cupo libre en este momento. Escribinos por Instagram (@lorien.ceramica) para
                 coordinar una fecha especial.
               </div>
             ) : (

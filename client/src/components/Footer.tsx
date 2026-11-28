@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, Instagram, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Instagram, Mail, MapPin } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { api } from '../lib/api';
 
@@ -36,21 +36,31 @@ export function Footer() {
               encuentro alrededor del barro, el esmalte celadón y el oficio contemporáneo.
             </p>
             <div className="space-y-2.5 text-sm text-[#D1DCDA]">
-              <p className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 text-[#C9E6E0] shrink-0" />
-                Capital Federal, Buenos Aires (Palermo · CABA)
+              <p>
+                <a
+                  href="https://maps.app.goo.gl/v2w8oMdg23PoJd9w9?g_st=ic"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 transition hover:text-white hover:underline underline-offset-2"
+                >
+                  <MapPin className="h-4 w-4 text-[#C9E6E0] shrink-0" />
+                  Ballivian 2329
+                </a>
               </p>
               <p className="flex items-center gap-2.5">
                 <Clock className="h-4 w-4 text-[#C9E6E0] shrink-0" />
-                Martes a Sábados · 10:00 a 21:00 hs
+                Lunes a Sábados de 9:00 a 21:00 hs
               </p>
-              <p className="flex items-center gap-2.5">
-                <MessageCircle className="h-4 w-4 text-[#C9E6E0] shrink-0" />
-                WhatsApp +54 9 11 5542-8800
-              </p>
-              <p className="flex items-center gap-2.5">
-                <Instagram className="h-4 w-4 text-[#C9E6E0] shrink-0" />
-                @lorien.ceramica
+              <p>
+                <a
+                  href="https://www.instagram.com/lorienceramica?evlk=cG5rb2lpOW02aW11"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 transition hover:text-white hover:underline underline-offset-2"
+                >
+                  <Instagram className="h-4 w-4 text-[#C9E6E0] shrink-0" />
+                  @lorien.ceramica
+                </a>
               </p>
             </div>
           </div>

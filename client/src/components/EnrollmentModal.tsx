@@ -197,7 +197,7 @@ export function EnrollmentModal({
                 <p className="font-semibold text-[#1F2726]">Datos para acreditar tu pago en ARS:</p>
                 <p className="mt-1">
                   Alias: <strong className="text-[#1F2726]">LORIEN.CERAMICA.BA</strong> · Titular:
-                  Lörien Atelier Cerámica CABA. Enviá el comprobante por WhatsApp indicando tu código{' '}
+                  Lörien Atelier Cerámica CABA. Enviá el comprobante por Instagram (@lorien.ceramica) indicando tu código{' '}
                   <strong className="text-[#1F2726]">{confirmed.booking_code}</strong>.
                 </p>
               </div>
@@ -250,7 +250,7 @@ export function EnrollmentModal({
                   Todas las fechas actuales tienen el cupo completo.
                 </p>
                 <p className="mt-1 text-sm text-[#4A5755]">
-                  Escribinos por WhatsApp o explorá el calendario para ver nuevas cohortes en CABA.
+                  Escribinos por Instagram (@lorien.ceramica) o explorá el calendario para ver nuevas cohortes en CABA.
                 </p>
               </div>
             ) : (
@@ -380,7 +380,7 @@ export function EnrollmentModal({
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="WhatsApp (ej. 11 5555-1234) *"
+                      placeholder="Teléfono de contacto (ej. 11 5555-1234) *"
                       className="w-full rounded-2xl border border-[#E6DFD5] bg-white px-4 py-3 text-sm focus:border-[#5B8C83] focus:outline-none"
                     />
                     <textarea

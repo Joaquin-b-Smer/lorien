@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: '¿Cuándo puedo retirar mis piezas terminadas?',
-    a: 'El proceso de secado lento, primera horneada, esmaltado y horneada final demora aproximadamente entre 15 y 21 días corridos. Apenas salen del horno te avisamos por WhatsApp para que pases a retirarlas por nuestro atelier en Capital Federal.',
+    a: 'El proceso de secado lento, primera horneada, esmaltado y horneada final demora aproximadamente entre 15 y 21 días corridos. Apenas salen del horno te avisamos para que pases a retirarlas por nuestro atelier en Ballivian 2329.',
   },
   {
     q: '¿Cómo funcionan las celebraciones especiales privadas?',

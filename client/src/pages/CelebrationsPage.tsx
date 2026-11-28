@@ -642,7 +642,7 @@ export function CelebrationsPage() {
                     required
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder="WhatsApp (ej. 11 5555-8899) *"
+                    placeholder="Teléfono de contacto (ej. 11 5555-8899) *"
                     className="w-full rounded-2xl border border-[#E6DFD5] bg-[#FAF8F4] px-4 py-3 text-sm focus:border-[#5B8C83] focus:bg-white focus:outline-none"
                   />
                   <textarea
