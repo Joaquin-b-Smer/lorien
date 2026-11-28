@@ -2,9 +2,9 @@ name = "lorien-api"
 main = "src/index.js"
 compatibility_date = "2025-05-01"
 
-[vars]
-ADMIN_PASSWORD = "lorien2026"
-LORIEN_TOKEN_SECRET = "lorien-ceramica-caba-secret-2026"
+# Secretos configurados vía Wrangler (no van en el código):
+#   npx wrangler secret put ADMIN_PASSWORD
+#   npx wrangler secret put LORIEN_TOKEN_SECRET
 
 [[d1_databases]]
 binding = "DB"

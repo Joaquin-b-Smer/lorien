@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import {
   addDaysToIso,
   computeHoursUntilClass,
+  constantTimeStringEqual,
   getBuenosAiresTodayIso,
   hashPassword,
   randomHex,
@@ -1164,12 +1165,95 @@ app.post('/api/student/attendances/:id/reschedule', requireStudent, async (c) =>
 
 // ==================== ADMIN ROUTES ====================
 
+const MAX_ADMIN_LOGIN_ATTEMPTS = 5;
+const ADMIN_LOCKOUT_MS = 15 * 60 * 1000;
+
+function getClientKey(c) {
+  const cfIp = c.req.header('CF-Connecting-IP');
+  if (cfIp && cfIp.trim()) return cfIp.trim();
+  const xff = c.req.header('X-Forwarded-For');
+  if (xff && xff.trim()) return xff.split(',')[0].trim();
+  return 'unknown';
+}
+
 app.post('/api/admin/login', async (c) => {
-  const { password } = await readJsonBody(c);
-  const expected = c.env.ADMIN_PASSWORD || 'lorien2026';
-  if (password !== expected) {
-    return c.json({ error: 'Clave incorrecta. Verificá tu acceso al panel del atelier.' }, 401);
+  const expected = c.env.ADMIN_PASSWORD;
+  if (!expected || !String(expected).trim()) {
+    return c.json(
+      { error: 'El acceso de administración no está configurado en el servidor (falta el secret ADMIN_PASSWORD).' },
+      503
+    );
   }
+
+  const clientKey = getClientKey(c);
+  const nowMs = Date.now();
+
+  const attemptRow = await c.env.DB.prepare(
+    'SELECT failed_attempts, locked_until_ms FROM admin_login_attempts WHERE client_key = ?'
+  )
+    .bind(clientKey)
+    .first();
+
+  if (attemptRow && Number(attemptRow.locked_until_ms) > nowMs) {
+    const remainingMin = Math.max(1, Math.ceil((Number(attemptRow.locked_until_ms) - nowMs) / 60000));
+    return c.json(
+      {
+        error: `Demasiados intentos fallidos. Tu acceso está bloqueado temporalmente (intentá nuevamente en ${remainingMin} min).`,
+        lockedUntilMs: Number(attemptRow.locked_until_ms),
+      },
+      429
+    );
+  }
+
+  const { password } = await readJsonBody(c);
+  const isValid = typeof password === 'string' && constantTimeStringEqual(password, String(expected));
+
+  if (!isValid) {
+    const prevAttempts =
+      attemptRow && Number(attemptRow.locked_until_ms) <= nowMs && Number(attemptRow.locked_until_ms) > 0
+        ? 0
+        : Number(attemptRow?.failed_attempts || 0);
+    const nextAttempts = prevAttempts + 1;
+    const isNowLocked = nextAttempts >= MAX_ADMIN_LOGIN_ATTEMPTS;
+    const lockedUntilMs = isNowLocked ? nowMs + ADMIN_LOCKOUT_MS : 0;
+
+    await c.env.DB.prepare(
+      `INSERT INTO admin_login_attempts (client_key, failed_attempts, locked_until_ms, updated_at)
+       VALUES (?, ?, ?, datetime('now'))
+       ON CONFLICT(client_key) DO UPDATE SET
+         failed_attempts = excluded.failed_attempts,
+         locked_until_ms = excluded.locked_until_ms,
+         updated_at = datetime('now')`
+    )
+      .bind(clientKey, nextAttempts, lockedUntilMs)
+      .run();
+
+    if (isNowLocked) {
+      return c.json(
+        {
+          error: 'Demasiados intentos fallidos (5/5). Tu acceso quedó bloqueado durante 15 minutos.',
+          lockedUntilMs,
+        },
+        429
+      );
+    }
+
+    const remaining = MAX_ADMIN_LOGIN_ATTEMPTS - nextAttempts;
+    return c.json(
+      {
+        error: `Clave incorrecta. Te ${remaining === 1 ? 'queda 1 intento' : `quedan ${remaining} intentos`} antes del bloqueo de 15 minutos.`,
+      },
+      401
+    );
+  }
+
+  // Successful login -> reset attempt counter
+  if (attemptRow) {
+    await c.env.DB.prepare('DELETE FROM admin_login_attempts WHERE client_key = ?')
+      .bind(clientKey)
+      .run();
+  }
+
   const token = await signToken(
     { role: 'admin', studio: 'Lörien Cerámica' },
     c.env.LORIEN_TOKEN_SECRET

@@ -557,12 +557,6 @@ export function AdminPage() {
                 className="w-full rounded-2xl border border-[#E6DFD5] bg-[#FAF8F4] py-3 pl-11 pr-4 text-sm focus:border-[#5B8C83] focus:bg-white focus:outline-none"
               />
             </div>
-            <p className="mt-2 text-[11px] text-[#6B7A77]">
-              Clave de demostración:{' '}
-              <code className="rounded bg-[#E2F2EE] px-1.5 py-0.5 font-semibold text-[#1F2726]">
-                lorien2026
-              </code>
-            </p>
           </div>
 
           {loginError && (

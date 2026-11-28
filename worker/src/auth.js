@@ -47,6 +47,11 @@ function constantTimeEqual(a, b) {
   return diff === 0;
 }
 
+export function constantTimeStringEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  return constantTimeEqual(encoder.encode(a), encoder.encode(b));
+}
+
 export async function signToken(payload, secret, ttlDays = 7) {
   const key = await crypto.subtle.importKey(
     'raw',
