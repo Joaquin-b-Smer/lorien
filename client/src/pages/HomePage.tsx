@@ -50,7 +50,13 @@ export function HomePage() {
   async function loadOverview() {
     try {
       const data = await api.getOverview();
-      setOverview(data);
+      if (data && typeof data === 'object' && data.stats) {
+        setOverview(data);
+      } else {
+        setOverview(null);
+      }
+    } catch {
+      setOverview(null);
     } finally {
       setLoading(false);
     }
@@ -104,17 +110,17 @@ export function HomePage() {
             <div className="grid grid-cols-3 gap-4 border-t border-[#E1DCD2] pt-6">
               <div>
                 <div className="font-display text-3xl font-semibold text-[#1F2726]">
-                  {overview
-                    ? overview.stats.activeTalleres +
-                      overview.stats.activeSeminarios +
-                      (overview.stats.activeServicios || 0)
-                    : '4'}
+                  {loading
+                    ? '…'
+                    : (overview?.stats?.activeTalleres ?? 0) +
+                      (overview?.stats?.activeSeminarios ?? 0) +
+                      (overview?.stats?.activeServicios ?? 0)}
                 </div>
                 <div className="text-xs text-[#546B66]">Propuestas activas</div>
               </div>
               <div>
                 <div className="font-display text-3xl font-semibold text-[#1F2726]">
-                  {overview ? overview.stats.openSeats : '—'}
+                  {loading ? '…' : (overview?.stats?.openSeats ?? 0)}
                 </div>
                 <div className="text-xs text-[#546B66]">Cupos libres ahora</div>
               </div>

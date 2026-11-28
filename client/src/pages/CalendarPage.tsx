@@ -38,17 +38,22 @@ export function CalendarPage() {
         api.getCalendar(monthKey, category),
         api.getCourses(),
       ]);
-      setSessions(calRes.sessions);
-      setAllCourses(coursesRes.courses);
+      const nextSessions = Array.isArray(calRes?.sessions) ? calRes.sessions : [];
+      setSessions(nextSessions);
+      setAllCourses(Array.isArray(coursesRes?.courses) ? coursesRes.courses : []);
 
-      if (calRes.sessions.length > 0) {
-        const hasCurrent = calRes.sessions.some((s) => s.session_date === selectedDate);
+      if (nextSessions.length > 0) {
+        const hasCurrent = nextSessions.some((s) => s.session_date === selectedDate);
         if (!hasCurrent) {
-          setSelectedDate(calRes.sessions[0].session_date);
+          setSelectedDate(nextSessions[0].session_date);
         }
       } else {
         setSelectedDate('');
       }
+    } catch {
+      setSessions([]);
+      setAllCourses([]);
+      setSelectedDate('');
     } finally {
       setLoading(false);
     }

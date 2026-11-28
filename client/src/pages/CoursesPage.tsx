@@ -27,7 +27,9 @@ export function CoursesPage() {
     setLoading(true);
     try {
       const res = await api.getCourses();
-      setCourses(res.courses);
+      setCourses(Array.isArray(res?.courses) ? res.courses : []);
+    } catch {
+      setCourses([]);
     } finally {
       setLoading(false);
     }

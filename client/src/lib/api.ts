@@ -13,9 +13,16 @@ import type {
   StudentProfile,
 } from '../types';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+
+function buildApiUrl(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  return `${API_BASE}${url}`;
+}
+
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   const { headers: customHeaders, ...restOptions } = options;
-  const res = await fetch(url, {
+  const res = await fetch(buildApiUrl(url), {
     cache: 'no-store',
     ...restOptions,
     headers: {
@@ -24,9 +31,17 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     },
   });
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || 'Ocurrió un error al comunicarse con el servidor.');
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    if (!res.ok) {
+      throw new Error('Ocurrió un error al comunicarse con el servidor.');
+    }
+    throw new Error('El servidor no devolvió una respuesta JSON válida.');
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data === null) {
+    throw new Error(data?.error || 'Ocurrió un error al comunicarse con el servidor.');
   }
   return data as T;
 }

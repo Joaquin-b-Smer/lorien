@@ -52,31 +52,50 @@ export function CelebrationsPage() {
   const [submittedRequest, setSubmittedRequest] = useState<CelebrationRequest | null>(null);
 
   useEffect(() => {
-    api.getCelebrationPricing().then((data) => {
-      setPricing(data);
-      const minG = Math.max(1, data.minGuests || 6);
-      const maxG = Math.max(minG, data.maxGuests || 30);
-      const defG = Math.min(maxG, Math.max(minG, data.defaultGuests || minG));
-      setGuestsCount(defG);
+    api
+      .getCelebrationPricing()
+      .then((data) => {
+        if (!data || typeof data !== 'object') return;
+        const safeEventTypes = Array.isArray(data.eventTypes) ? data.eventTypes : [];
+        const safeDurations = Array.isArray(data.durations) ? data.durations : [];
+        const safeExperiences = Array.isArray(data.experiences) ? data.experiences : [];
+        const safeAddons = Array.isArray(data.addons) ? data.addons : [];
+        const minG = Math.max(1, data.minGuests || 6);
+        const maxG = Math.max(minG, data.maxGuests || 30);
+        const defG = Math.min(maxG, Math.max(minG, data.defaultGuests || minG));
 
-      if (data.eventTypes.length > 0) {
-        setEventTypeId((prev) =>
-          data.eventTypes.some((e) => e.id === prev) ? prev : data.eventTypes[0].id
-        );
-      }
-      if (data.durations.length > 0) {
-        setDurationId((prev) =>
-          data.durations.some((d) => d.id === prev) ? prev : data.durations[0].id
-        );
-      }
-      if (data.experiences.length > 0) {
-        setExperienceId((prev) =>
-          data.experiences.some((ex) => ex.id === prev) ? prev : data.experiences[0].id
-        );
-      }
-      // Keep only addons that still exist in live config
-      setAddonIds((prev) => prev.filter((id) => data.addons.some((a) => a.id === id)));
-    });
+        setPricing({
+          ...data,
+          minGuests: minG,
+          maxGuests: maxG,
+          defaultGuests: defG,
+          eventTypes: safeEventTypes,
+          durations: safeDurations,
+          experiences: safeExperiences,
+          addons: safeAddons,
+        });
+        setGuestsCount(defG);
+
+        if (safeEventTypes.length > 0) {
+          setEventTypeId((prev) =>
+            safeEventTypes.some((e) => e.id === prev) ? prev : safeEventTypes[0].id
+          );
+        }
+        if (safeDurations.length > 0) {
+          setDurationId((prev) =>
+            safeDurations.some((d) => d.id === prev) ? prev : safeDurations[0].id
+          );
+        }
+        if (safeExperiences.length > 0) {
+          setExperienceId((prev) =>
+            safeExperiences.some((ex) => ex.id === prev) ? prev : safeExperiences[0].id
+          );
+        }
+        setAddonIds((prev) => prev.filter((id) => safeAddons.some((a) => a.id === id)));
+      })
+      .catch(() => {
+        setPricing(null);
+      });
   }, []);
 
   const quote = useMemo(() => {
