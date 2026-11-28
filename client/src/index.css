@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-celadon-50: #F1F9F7;
+  --color-celadon-100: #E2F2EE;
+  --color-celadon-200: #C9E6E0;
+  --color-celadon-300: #A4D3C9;
+  --color-celadon-500: #5B8C83;
+  --color-celadon-700: #395D56;
+
+  --color-porcelain: #FAF8F4;
+  --color-stoneware: #F2EEE7;
+  --color-sand: #E6DFD5;
+  --color-clay: #BE7F61;
+  --color-ink: #1F2726;
+  --color-ink-soft: #4A5755;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-porcelain);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+}
+
+.celadon-halo {
+  background: radial-gradient(circle at 20% 20%, rgba(201, 230, 224, 0.55), transparent 60%),
+    radial-gradient(circle at 85% 75%, rgba(190, 127, 97, 0.14), transparent 55%);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
