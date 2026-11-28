@@ -144,22 +144,7 @@ INSERT OR IGNORE INTO celebration_addons (id, slug, title, description, pricing_
 (4, 'packaging-regalo', 'Empaque boutique de regalo para las piezas horneadas', 'Cajas kraft selladas, papel de seda y tarjeta personalizada al retirar las piezas listas.', 'per_person', 4200, 1, 4),
 (5, 'atelier-movil', 'Formato a domicilio en Capital Federal (Atelier Móvil)', 'Llevamos arcilla, herramientas, delantales y retiro posterior para horneado en nuestro taller.', 'flat', 95000, 1, 5);
 
--- 5. Inscripciones de ejemplo
-INSERT OR IGNORE INTO enrollments (
-  id, booking_code, session_id, course_id, full_name, email, phone, seats,
-  experience_level, payment_method, discount_ars, total_ars, amount_due_now_ars,
-  payment_status, notes
-) VALUES
-(1, 'LOR-2026-1042', 1, 1, 'Julieta Pereyra', 'julieta.pereyra@gmail.com', '+54 9 11 5432-8910', 1, 'Sin experiencia previa', 'transferencia', 7200, 64800, 64800, 'pagado', 'Opción sin TACC para la merienda por favor.'),
-(2, 'LOR-2026-1088', 4, 2, 'Martín Salgado', 'martin.salgado@estudio.com.ar', '+54 9 11 6201-3344', 1, 'Hice modelado manual antes', 'sena_atelier', 0, 79000, 39500, 'senado', 'Consulta por piezas aptas gastronomía.'),
-(3, 'LOR-2026-1125', 6, 3, 'Lucía Fernández', 'lucia.f.ceramica@gmail.com', '+54 9 11 4980-7712', 1, 'Nivel intermedio', 'transferencia', 4800, 43200, 43200, 'pagado', 'Inscripción confirmada.');
-
--- 6. Cuentas demo del Portal de Alumnas (contraseña: ceramica2026)
-INSERT OR IGNORE INTO student_accounts (email, full_name, phone, password_hash) VALUES
-('julieta.pereyra@gmail.com', 'Julieta Pereyra', '+54 9 11 5432-8910', 'pbkdf2:6c6f7269656e3230323673616c743031:c51f2f654dbe4f4bfc9f92bdf9d1adfd082908fc880404e4b4335e077424ec0f'),
-('lucia.f.ceramica@gmail.com', 'Lucía Fernández', '+54 9 11 4980-7712', 'pbkdf2:6c6f7269656e3230323673616c743031:c51f2f654dbe4f4bfc9f92bdf9d1adfd082908fc880404e4b4335e077424ec0f');
-
--- 7. Solicitudes de celebraciones de ejemplo
+-- 5. Solicitudes de celebraciones de ejemplo
 INSERT OR IGNORE INTO celebration_requests (
   id, request_code, event_type, event_title, preferred_date, preferred_time,
   guests_count, duration_hours, experience_package, addons_json,

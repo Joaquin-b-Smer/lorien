@@ -70,18 +70,7 @@ export function MyReservationPage() {
             Consultá tu Inscripción
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-[#4A5755] sm:text-base">
-            Ingresá tu código de reserva (por ejemplo{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('LOR-2026-1042');
-                searchReservations('LOR-2026-1042');
-              }}
-              className="font-mono font-semibold text-[#395D56] underline"
-            >
-              LOR-2026-1042
-            </button>
-            ) o el email con el que te inscribiste para ver tu comprobante o gestionar tu lugar.
+            Ingresá tu código de reserva (ej. <span className="font-mono font-semibold text-[#395D56]">LOR-2026-XXXX</span>) o el email con el que te inscribiste para ver tu comprobante o gestionar tu lugar.
           </p>
 
           <form

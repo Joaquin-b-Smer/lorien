@@ -251,37 +251,6 @@ export function StudentPortalPage() {
                 <strong className="text-[#9A3E20]">la clase se considerará perdida</strong>.
               </p>
             </div>
-
-            <div className="rounded-2xl border border-dashed border-[#B7DCD4] bg-[#F1F9F7] p-4 text-xs text-[#395D56]">
-              <div className="font-semibold text-[#1F2726]">Cuentas de prueba (inscripción pagada):</div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthTab('login');
-                    setLoginEmail('julieta.pereyra@gmail.com');
-                    setLoginPassword('ceramica2026');
-                  }}
-                  className="rounded-full bg-white px-3 py-1 font-medium text-[#1F2726] shadow-2xs border border-[#C9E6E0] hover:bg-[#E2F2EE]"
-                >
-                  Usar Julieta (Taller 4 clases)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthTab('login');
-                    setLoginEmail('lucia.f.ceramica@gmail.com');
-                    setLoginPassword('ceramica2026');
-                  }}
-                  className="rounded-full bg-white px-3 py-1 font-medium text-[#1F2726] shadow-2xs border border-[#C9E6E0] hover:bg-[#E2F2EE]"
-                >
-                  Usar Lucía (Seminario)
-                </button>
-              </div>
-              <p className="mt-1.5 text-[11px] text-[#546B66]">
-                Contraseña demo: <code className="font-semibold text-[#1F2726]">ceramica2026</code>
-              </p>
-            </div>
           </div>
 
           <div className="lg:col-span-6">
@@ -392,7 +361,7 @@ export function StudentPortalPage() {
                       required
                       value={regBookingCode}
                       onChange={(e) => setRegBookingCode(e.target.value)}
-                      placeholder="Código de reserva (ej. LOR-2026-1042) *"
+                      placeholder="Código de reserva (ej. LOR-2026-XXXX) *"
                       className="w-full rounded-2xl border border-[#E6DFD5] bg-[#FAF8F4] py-3 pl-10 pr-4 text-sm uppercase focus:border-[#5B8C83] focus:bg-white focus:outline-none"
                     />
                   </div>

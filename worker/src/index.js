@@ -610,7 +610,7 @@ app.post('/api/enrollments', async (c) => {
 app.get('/api/enrollments/lookup', async (c) => {
   const query = String(c.req.query('query') || '').trim();
   if (!query) {
-    return c.json({ error: 'Ingresá tu código de reserva (ej. LOR-2026-1042) o tu email.' }, 400);
+    return c.json({ error: 'Ingresá tu código de reserva (ej. LOR-2026-XXXX) o tu email.' }, 400);
   }
 
   const res = await c.env.DB.prepare(

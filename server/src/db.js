@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { addDaysToIso, hashPassword } from './auth.js';
+import { addDaysToIso } from './auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -203,7 +203,6 @@ export function initDatabase() {
   seedCelebrationConfigIfEmpty();
   applyCatalogCleanupAndKilnMigration();
   ensurePaidEnrollmentsHaveAttendances();
-  seedDemoStudentAccounts();
 }
 
 function seedCelebrationConfigIfEmpty() {
@@ -525,44 +524,6 @@ function applyCatalogCleanupAndKilnMigration() {
   // Mark existing seminar featured so home stays balanced (4 featured items)
   db.prepare("UPDATE courses SET featured = 1 WHERE slug IN ('taller-vajilla-de-autor', 'seminario-primer-encuentro-torno')").run();
 
-  // Ensure Lucía still has a paid demo enrollment if her old seminar was cascaded
-  const luciaHasPaid = db
-    .prepare("SELECT id FROM enrollments WHERE LOWER(email) = 'lucia.f.ceramica@gmail.com' AND payment_status = 'pagado'")
-    .get();
-  if (!luciaHasPaid) {
-    const semSession = db
-      .prepare(
-        `SELECT s.id, s.course_id, c.price_ars FROM sessions s
-         JOIN courses c ON c.id = s.course_id
-         WHERE c.slug = 'seminario-primer-encuentro-torno' AND s.capacity > s.booked_seats
-         ORDER BY s.session_date ASC LIMIT 1`
-      )
-      .get();
-    if (semSession) {
-      db.prepare(
-        `INSERT OR IGNORE INTO enrollments (
-          booking_code, session_id, course_id, full_name, email, phone, seats,
-          experience_level, payment_method, discount_ars, total_ars, amount_due_now_ars,
-          payment_status, notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pagado', ?)`
-      ).run(
-        'LOR-2026-1125',
-        semSession.id,
-        semSession.course_id,
-        'Lucía Fernández',
-        'lucia.f.ceramica@gmail.com',
-        '+54 9 11 4980-7712',
-        1,
-        'Nivel intermedio',
-        'transferencia',
-        Math.round(semSession.price_ars * 0.1),
-        Math.round(semSession.price_ars * 0.9),
-        Math.round(semSession.price_ars * 0.9),
-        'Inscripción confirmada.'
-      );
-    }
-  }
-
   db.prepare('INSERT INTO migrations_log (name) VALUES (?)').run(migrationName);
 }
 
@@ -617,23 +578,6 @@ function ensurePaidEnrollmentsHaveAttendances() {
     .all();
   for (const row of paidRows) {
     ensureAttendancesForPaidEnrollment(row.id);
-  }
-}
-
-function seedDemoStudentAccounts() {
-  const demoEmails = ['julieta.pereyra@gmail.com', 'lucia.f.ceramica@gmail.com'];
-  const upsert = db.prepare(`
-    INSERT OR IGNORE INTO student_accounts (email, full_name, phone, password_hash)
-    VALUES (?, ?, ?, ?)
-  `);
-
-  for (const email of demoEmails) {
-    const enr = db
-      .prepare("SELECT full_name, phone FROM enrollments WHERE LOWER(email) = LOWER(?) AND payment_status = 'pagado' LIMIT 1")
-      .get(email);
-    if (enr) {
-      upsert.run(email.toLowerCase(), enr.full_name, enr.phone, hashPassword('ceramica2026'));
-    }
   }
 }
 
@@ -780,23 +724,6 @@ function seedInitialData() {
       payment_status, notes
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-
-  insertEnrollment.run(
-    'LOR-2026-1042',
-    createdSessionIds[0].id,
-    courseIds['taller-regular-modelado-manual'],
-    'Julieta Pereyra',
-    'julieta.pereyra@gmail.com',
-    '+54 9 11 5432-8910',
-    1,
-    'Sin experiencia previa',
-    'transferencia',
-    7200,
-    64800,
-    64800,
-    'pagado',
-    'Opción sin TACC para la merienda por favor.'
-  );
 
   insertEnrollment.run(
     'LOR-2026-1088',
