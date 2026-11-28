@@ -73,10 +73,16 @@ export function HomePage() {
       <section className="relative overflow-hidden border-b border-[#E6DFD5] celadon-halo">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#B7DCD4] bg-white/80 px-4 py-1.5 text-xs font-medium text-[#395D56] shadow-xs backdrop-blur">
-              <MapPin className="h-3.5 w-3.5 text-[#5B8C83]" />
-              Atelier de Cerámica · Capital Federal, Buenos Aires
-            </div>
+            <a
+              href="https://maps.app.goo.gl/v2w8oMdg23PoJd9w9?g_st=ic"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Ver ubicación en Google Maps"
+              className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#B7DCD4] bg-white/80 px-4 py-1.5 text-xs font-medium text-[#395D56] shadow-xs backdrop-blur transition hover:border-[#5B8C83] hover:bg-[#E2F2EE] hover:text-[#1F2726] hover:shadow-sm"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#5B8C83] transition group-hover:scale-110 group-hover:text-[#1F2726]" />
+              <span>Atelier de Cerámica · Ballivian 2329, Buenos Aires</span>
+            </a>
 
             <h1 className="font-display text-5xl font-medium leading-[1.06] tracking-tight text-[#1F2726] sm:text-6xl">
               El arte sereno de dar forma con{' '}
