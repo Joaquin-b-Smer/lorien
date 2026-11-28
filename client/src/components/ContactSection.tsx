@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-const WEB3FORMS_ACCESS_KEY = '82b50419-adca-4dfc-a97e-a96f2881f457';
+const WEB3FORMS_ACCESS_KEY = '39b32873-a2cc-479a-9fc5-74e9179b77c4';
 
 const SUBJECT_OPTIONS = ['Taller', 'Celebración', 'Seminario', 'Otra consulta'] as const;
 
