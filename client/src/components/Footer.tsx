@@ -1,30 +1,8 @@
-import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, Instagram, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, Clock, Instagram, MapPin } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { api } from '../lib/api';
 
 export function Footer() {
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [feedback, setFeedback] = useState('');
-
-  async function handleSubscribe(e: FormEvent) {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setStatus('loading');
-    setFeedback('');
-    try {
-      const res = await api.subscribeNewsletter(email.trim());
-      setStatus('success');
-      setFeedback(res.message);
-      setEmail('');
-    } catch (err) {
-      setStatus('error');
-      setFeedback(err instanceof Error ? err.message : 'No pudimos registrar tu email.');
-    }
-  }
-
   return (
     <footer className="no-print border-t border-[#E6DFD5] bg-[#1F2726] text-[#E6ECEA]">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -65,7 +43,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="lg:col-span-4 grid grid-cols-2 gap-8">
+          <div className="lg:col-span-5 grid grid-cols-2 gap-8">
             <div>
               <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[#C9E6E0]">
                 El Atelier
@@ -127,44 +105,22 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3 space-y-4">
             <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[#C9E6E0]">
-              Novedades y Nuevas Fechas
+              ¿Tenés consultas?
             </h4>
-            <p className="mt-4 text-sm text-[#B9C7C4]">
-              Enterate antes que nadie cuando abrimos nuevos cupos de torno, seminarios de esmaltes y
-              horneadas especiales en Buenos Aires.
+            <p className="text-sm leading-relaxed text-[#B9C7C4]">
+              Escribinos por talleres, seminarios o celebraciones privadas y te respondemos en 24hs.
             </p>
-            <form onSubmit={handleSubscribe} className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-              <div className="relative flex-1">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8BA39E]" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="tu@email.com"
-                  className="w-full rounded-full border border-[#394A47] bg-[#283331] py-2.5 pl-10 pr-4 text-sm text-white placeholder-[#8BA39E] focus:border-[#C9E6E0] focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={status === 'loading'}
-                className="rounded-full bg-[#C9E6E0] px-5 py-2.5 text-sm font-semibold text-[#1F2726] transition hover:bg-[#E2F2EE] disabled:opacity-60"
+            <div>
+              <Link
+                to="/contacto"
+                className="inline-flex items-center gap-2 rounded-full bg-[#C9E6E0] px-5 py-2.5 text-sm font-semibold text-[#1F2726] transition hover:bg-[#E2F2EE]"
               >
-                {status === 'loading' ? 'Enviando...' : 'Sumarme'}
-              </button>
-            </form>
-            {feedback && (
-              <p
-                className={`mt-3 flex items-center gap-1.5 text-xs ${
-                  status === 'success' ? 'text-[#C9E6E0]' : 'text-[#F0B39A]'
-                }`}
-              >
-                {status === 'success' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-                {feedback}
-              </p>
-            )}
+                Contacto
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
 

@@ -109,12 +109,6 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  subscribeNewsletter: (email: string) =>
-    request<{ message: string }>('/api/newsletter', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    }),
-
   // Admin
   adminLogin: (password: string) =>
     request<{ token: string; studio: string }>('/api/admin/login', {
