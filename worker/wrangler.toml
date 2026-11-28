@@ -9,5 +9,4 @@ LORIEN_TOKEN_SECRET = "lorien-ceramica-caba-secret-2026"
 [[d1_databases]]
 binding = "DB"
 database_name = "lorien-db"
-# Reemplazá este valor con el database_id que devuelve: npx wrangler d1 create lorien-db
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "923889c8-acb3-4006-9e7f-fe34ebe0cf7b"
